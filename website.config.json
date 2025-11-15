@@ -1,13 +1,13 @@
 {
   "site": {
-    "name": "Minimal Starter",
-    "tagline": "Your Creative Canvas",
-    "description": "A clean, minimal starter template providing the perfect foundation for your next project. Built with modern tools and ready for your creativity.",
+    "name": "Workout Trainer",
+    "tagline": "Track Your Fitness Progress",
+    "description": "A comprehensive workout training application with progress tracking, audio notes, and detailed exercise logging.",
     "ogImage": "/og-image.png",
     "twitterHandle": "",
     "contact": {
       "email": "contact@example.com",
-      "company": "Your Company",
+      "company": "Workout Trainer",
       "address": ""
     },
     "legal": {

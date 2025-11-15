@@ -1,0 +1,152 @@
+# User Request
+    Create a React web application for workout training with the following detailed requirements:
+
+## Core Functionality
+1. **JSON Loading**: Users can load workout JSON by pasting into textarea or uploading a file
+2. **Workout Display**: Render blocks/exercises in tables with proper structure
+3. **Progress Tracking**: For each exercise allow:
+ - Checkbox for "done" status
+ - Select dropdown for difficulty (не выполнил / сложно / нормально / легко)
+ - Text note field (with debounce autosave ~300ms)
+ - Audio recording capability (record/play/delete)
+4. **State Persistence**: Save state to localStorage (exclude binary data like blobs/objectURLs)
+5. **Export**: Export results to JSON with option to embed audio as base64
+6. **Workout History**: Store multiple workout sessions with timestamps (versioning)
+7. **Optional API**: Send results to external API with retry/backoff logic
+
+## JSON Format
+
+Input JSON example:
+```json
+{
+"format": "3 круга × ~5 мин / круг",
+"blocks": [
+  {
+    "block_name": "Мобильность тела",
+    "exercises": [
+      { "name": "Кошка–корова", "reps_or_time": "10" }
+    ]
+  }
+],
+"recommendations": { "between_exercises": "Без пауз" }
+}
+```
+
+Output JSON example:
+```json
+{
+"exportedAt": "2025-11-15T12:00:00.000Z",
+"format": "3 круга × ~5 мин / круг",
+"recommendations": {...},
+"blocks": [
+  {
+    "block_name": "Мобильность тела",
+    "exercises": [
+      {
+        "id": "ex-1",
+        "name": "Кошка–корова",
+        "reps_or_time": "10",
+        "meta": {
+          "done": true,
+          "difficulty": "нормально",
+          "note": "плохо держал спину",
+          "audio": {
+            "mime": "audio/webm",
+            "size": 12345,
+            "recordedAt": "2025-11-15T11:50:00.000Z",
+            "base64": "<optional>"
+          }
+        }
+      }
+    ]
+  }
+]
+}
+```
+
+## Component Architecture
+- **App**: Main entry point, global state management
+- **LoaderPanel**: JSON loading interface (textarea + file input + validation)
+- **BlocksList**: Renders all blocks
+- **Block**: Renders block header and exercise table
+- **ExerciseRow**: Single exercise with all controls (checkbox, select, textarea, audio controls)
+
+## Service Modules (create in /src/services/)
+- **AudioService**: MediaRecorder management, blob→URL, blob→base64, cleanup
+- **StorageService**: localStorage save/load with filtering of binary data
+- **ExportService**: Generate results JSON and trigger download
+- **ApiClient**: POST with timeout, retry/backoff for network errors
+- **validators**: Input JSON validation functions
+
+## Key Implementation Details
+
+### AudioService
+- `startRecording(key)`: Start recording for exercise key
+- `stopRecording(key)`: Stop and return {blobUrl, mime, size, recordedAt}
+- `blobToBase64(blob)`: Convert blob to base64 string
+- Properly cleanup: revoke objectURLs and stop media streams on unmount/delete
+
+### StorageService
+- `save(state)`: Serialize state excluding blobUrl and Blob objects
+- `load()`: Restore from localStorage
+- Warning if state too large
+
+### ExportService
+- `exportResults(state, opts)`: Create compact JSON
+- Option `embedAudioAsBase64`: fetch blobUrls and convert to base64
+- Trigger download via blob + anchor element
+
+### Validators
+- `validateInput(json)`: Check structure, types, required fields
+- `normalizeInput(json)`: Add IDs, meta fields, normalize structure
+- Return validation errors or normalized data
+
+### JSON Validation
+- Validate JSON structure and size
+- Limit to reasonable JSON size (warn if >5MB)
+- Validate file type is actually JSON
+- Sanitize input to prevent XSS/injection
+
+## UX Requirements
+1. Clean, modern interface with Russian language support
+2. Top panel: instructions + JSON loader
+3. After loading: workout format display + recommendations
+4. For each exercise show: name, reps/time, controls in table row
+5. Audio controls: Record button → Stop → Play + Delete buttons
+6. Side panel with buttons:
+ - "Экспорт состояния" (export compact)
+ - "Экспорт с аудио" (export with base64 audio)
+ - "Отправить на сервер" (send to API - show URL input)
+ - "Показать историю" (show workout history)
+7. Display last save timestamp
+8. Progress indicator for long operations (audio encoding)
+9. Responsive: cards on mobile, tables on desktop
+
+## Accessibility
+- ARIA labels for all controls
+- Keyboard navigation
+- Semantic HTML (tables, sections)
+- Screen reader friendly
+
+## Best Practices
+- No binary data in localStorage
+- Always revoke objectURLs on cleanup
+- Error handling for getUserMedia, fetch, localStorage
+- Timeout and retry for network requests
+- Debounce text inputs
+- useCallback/useMemo for performance
+- Modular architecture (services separate from UI)
+- TypeScript for type safety
+
+## Workout History Feature
+- Store each completed workout with timestamp
+- Show list of previous workouts
+- Load previous workout to view results
+- Delete old workouts
+- Limit history to last 20 workouts
+
+    Ensure:
+- home.tsx, website.config.json, and index.html are updated to align with the theme, and context.
+
+    ## Assets (inside workspace, to be included in the website)
+    - None

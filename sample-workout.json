@@ -1,0 +1,34 @@
+{
+  "format": "3 круга × ~5 мин / круг",
+  "blocks": [
+    {
+      "block_name": "Мобильность тела",
+      "exercises": [
+        { "name": "Кошка–корова", "reps_or_time": "10" },
+        { "name": "Вращения плечами", "reps_or_time": "10 вперед, 10 назад" },
+        { "name": "Вращения бедрами", "reps_or_time": "10 в каждую сторону" }
+      ]
+    },
+    {
+      "block_name": "Кардио",
+      "exercises": [
+        { "name": "Прыжки с разведением рук и ног", "reps_or_time": "30 сек" },
+        { "name": "Бег на месте", "reps_or_time": "30 сек" },
+        { "name": "Берпи", "reps_or_time": "10" }
+      ]
+    },
+    {
+      "block_name": "Силовые упражнения",
+      "exercises": [
+        { "name": "Отжимания", "reps_or_time": "10-15" },
+        { "name": "Приседания", "reps_or_time": "15-20" },
+        { "name": "Планка", "reps_or_time": "30 сек" },
+        { "name": "Выпады", "reps_or_time": "10 на каждую ногу" }
+      ]
+    }
+  ],
+  "recommendations": {
+    "between_exercises": "Без пауз",
+    "between_blocks": "30-60 секунд отдыха"
+  }
+}
